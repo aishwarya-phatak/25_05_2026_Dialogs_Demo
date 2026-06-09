@@ -1,10 +1,15 @@
 package com.example.a25_05_2026_dialogs_demo;
 
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.DatePicker;
 import android.widget.TextView;
+import android.widget.TimePicker;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -31,6 +36,47 @@ public class MainActivity extends AppCompatActivity {
         btnDatePickerDialog = findViewById(R.id.btnDatePickerDialog);
 
         btnAlertDialog.setOnClickListener(new BtnAlertDialogClickListener());
+
+        btnDatePickerDialog.setOnClickListener(new BtnDatePickerDialogClickListener());
+
+        btnTimePickerDialog.setOnClickListener(new BtnTimePickerDialogClickListener());
+    }
+
+    public class BtnTimePickerDialogClickListener implements View.OnClickListener{
+        @Override
+        public void onClick(View view) {
+            TimePickerDialog timePickerDialog = new TimePickerDialog(
+                    MainActivity.this,
+                    new TimePickerDialog.OnTimeSetListener() {
+                        @Override
+                        public void onTimeSet(TimePicker timePicker, int i, int i1) {
+                            Log.e("tag"," i : " + i + "  i1 : " + i1);
+                        }
+                    },
+                    11,
+                    12,
+                    true);
+            timePickerDialog.show();
+        }
+    }
+
+    public class BtnDatePickerDialogClickListener implements View.OnClickListener {
+        @Override
+        public void onClick(View view) {
+            DatePickerDialog datePickerDialog = new DatePickerDialog(MainActivity.this,
+                    new DatePickerDialogClickListener(),
+                    2025,
+                    0,
+                    11);
+            datePickerDialog.show();
+        }
+    }
+
+    public static class DatePickerDialogClickListener implements DatePickerDialog.OnDateSetListener {
+        @Override
+        public void onDateSet(DatePicker datePicker, int i, int i1, int i2) {
+            Log.e("tag","i  :" + i + "  i1 :" + i1 + "  i2 : " + i2);
+        }
     }
 
     public class BtnAlertDialogClickListener implements View.OnClickListener {
@@ -42,14 +88,45 @@ public class MainActivity extends AppCompatActivity {
             alertDiaogBuilder.setIcon(R.drawable.ic_launcher_background);
             alertDiaogBuilder.setTitle("Exam Submission");
             alertDiaogBuilder.setMessage("Do you really want to submit the Exam?");
-            alertDiaogBuilder.setPositiveButton("Yes", new DialogPositiveButtonClicked());
-            alertDiaogBuilder.setNegativeButton("No", new DialogNegativeButtonClicked());
-            alertDiaogBuilder.setNeutralButton("Cancel", new DialogNeutralButtonClicked());
+
+            //way 1 - attaching separate listeners by creating separate inner clsses
+//            alertDiaogBuilder.setPositiveButton("Yes", new DialogPositiveButtonClicked());
+//            alertDiaogBuilder.setNegativeButton("No", new DialogNegativeButtonClicked());
+//            alertDiaogBuilder.setNeutralButton("Cancel", new DialogNeutralButtonClicked());
+
+            //way 2 - attaching listener by creating common inner class
+            alertDiaogBuilder.setPositiveButton("Yes", new AlertDialogButtonsClickedListener());
+            alertDiaogBuilder.setNegativeButton("No", new AlertDialogButtonsClickedListener());
+            alertDiaogBuilder.setNeutralButton("Neutral", new AlertDialogButtonsClickedListener());
 
             AlertDialog alertDialog = alertDiaogBuilder.create();
             alertDialog.show();
         }
     }
+
+    public class AlertDialogButtonsClickedListener implements DialogInterface.OnClickListener {
+        @Override
+        public void onClick(DialogInterface dialogInterface, int i) {
+            switch (i) {
+                case -1:
+                    Toast.makeText(MainActivity.this,
+                                    "Yes clicked" +
+                                            i, Toast.LENGTH_LONG)
+                            .show();
+                case -2:
+                    Toast.makeText(MainActivity.this,
+                                    "No clicked" +
+                                            i, Toast.LENGTH_LONG)
+                            .show();
+                case -3:
+                    Toast.makeText(MainActivity.this,
+                                    "Neutral clicked" +
+                                            i, Toast.LENGTH_LONG)
+                            .show();
+            }
+        }
+    }
+
 
     public class DialogPositiveButtonClicked implements DialogInterface.OnClickListener {
 
